@@ -161,6 +161,8 @@ public class MainActivity extends AppCompatActivity {
         progress.setVisibility(View.VISIBLE);
         io.execute(()->{
             try {
+                String detailUrl=API+"/detail/"+URLEncoder.encode(slug,"UTF-8");
+                JSONObject detail=ApiClient.get(detailUrl);
                 String path=API+"/api/stream/"+URLEncoder.encode(id,"UTF-8")+"?detail_path="+URLEncoder.encode(slug,"UTF-8")+"&se=1&ep=1";
                 JSONObject stream=ApiClient.get(path); JSONArray sources=stream.optJSONArray("sources");
                 if(!stream.optBoolean("has_resource")||sources==null||sources.length()==0) throw new Exception("No playable source available");
