@@ -157,7 +157,7 @@ public class MainActivity extends AppCompatActivity {
         section.setPadding(dp(18),dp(18),0,dp(10));content.addView(section);
         HorizontalScrollView rail=new HorizontalScrollView(this);rail.setHorizontalScrollBarEnabled(false);
         LinearLayout row=new LinearLayout(this);row.setPadding(dp(16),0,dp(16),dp(8));
-        for(int i=0;i<items.length();i++){JSONObject item=items.optJSONObject(i);if(item!=null)addPosterCard(row,item);}
+        for(int i=0;i<Math.min(items.length(),12);i++){JSONObject item=items.optJSONObject(i);if(item!=null)addPosterCard(row,item);}
         rail.addView(row);content.addView(rail);
     }
     private void addFeatured(JSONObject item) {
