@@ -26,3 +26,8 @@ Open in Android Studio or run `gradle assembleDebug`. GitHub Actions builds a de
 The API backend is a separate project. No upstream service credentials or private tokens are bundled in this app. Playback and download availability depends on the upstream provider and the API service. Use the service only for content you are authorized to access.
 
 The backend project documents its upstream Moviebox-API dependency as MIT-licensed; see that repository's LICENSE. ZXH SAVER is an independent client, not affiliated with MovieBox or ZoraSave.
+
+
+## Android build
+
+GitHub Actions builds the debug APK on pushes to `zxh-saver-android`. The artifact is named `ZXH-SAVER-debug` and contains `app-debug.apk` after a successful run.
