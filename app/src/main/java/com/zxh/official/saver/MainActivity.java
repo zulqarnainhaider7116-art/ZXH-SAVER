@@ -120,12 +120,7 @@ public class MainActivity extends AppCompatActivity {
 
         LinearLayout bottom=new LinearLayout(this);bottom.setGravity(Gravity.CENTER);
         bottom.setPadding(dp(8),dp(8),dp(8),dp(10));bottom.setBackground(shape(Color.rgb(246,248,252),28));bottom.setElevation(dp(8));
-        String[][] tabs={{"⌂
-HOME","home"},{"▣
-MOVIES","movies"},{"▤
-SERIES","tv-series"},{"✦
-ANIME","animation"},{"♡
-LIST","saved"}};
+        String[][] tabs={{"⌂\nHOME","home"},{"▣\nMOVIES","movies"},{"▤\nSERIES","tv-series"},{"✦\nANIME","animation"},{"♡\nLIST","saved"}};
         for(String[] tab:tabs){TextView item=text(tab[0],10,Color.rgb(90,101,125),true);item.setGravity(Gravity.CENTER);
             LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(48),1);bottom.addView(item,p);
             item.setOnClickListener(v->selectTab(tab[1]));}
