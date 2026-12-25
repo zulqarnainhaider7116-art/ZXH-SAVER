@@ -72,41 +72,44 @@ public class MainActivity extends AppCompatActivity {
 
     private void buildUi() {
         root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(18), dp(18), dp(18), 0); root.setBackgroundColor(Color.rgb(244,247,243));
+        root.setBackgroundColor(Color.rgb(246,248,245));
         setContentView(root);
         LinearLayout header = new LinearLayout(this); header.setGravity(Gravity.CENTER_VERTICAL);
-        TextView logo = text("ZXH", 27, Color.rgb(49,77,63), true);
-        TextView saver = text(" SAVER", 18, Color.rgb(105,130,115), true);
-        header.addView(logo); header.addView(saver);
-        View spacer = new View(this); header.addView(spacer, new LinearLayout.LayoutParams(0,1,1));
-        TextView live = text("●  LIVE API", 10, Color.rgb(66,125,88), true);
-        live.setPadding(dp(10),dp(7),dp(10),dp(7)); live.setBackground(shape(Color.rgb(226,239,228),30));
-        header.addView(live); root.addView(header);
+        header.setPadding(dp(18),dp(14),dp(18),dp(10));
+        TextView logo=text("ZXH",25,Color.rgb(42,66,52),true);
+        TextView brand=text(" CINEBOX",16,Color.rgb(106,128,114),true);
+        header.addView(logo); header.addView(brand);
+        View gap=new View(this); header.addView(gap,new LinearLayout.LayoutParams(0,1,1));
+        MaterialButton myList=button("MY LIST"); header.addView(myList,new LinearLayout.LayoutParams(dp(92),dp(36)));
+        myList.setOnClickListener(v->selectTab("saved"));
+        root.addView(header);
 
-        TextView headline = text("Your next watch\nis one tap away.", 26, Color.rgb(42,62,51), true);
-        headline.setPadding(0,dp(22),0,dp(14)); root.addView(headline);
-        LinearLayout searchRow = new LinearLayout(this); searchRow.setGravity(Gravity.CENTER_VERTICAL);
-        search = new EditText(this); search.setSingleLine(true); search.setTextSize(14);
-        search.setHint("Search movies, series & anime"); search.setPadding(dp(14),0,dp(12),0);
-        search.setBackground(shape(Color.WHITE,18)); search.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
-        searchRow.addView(search,new LinearLayout.LayoutParams(0,dp(50),1));
-        MaterialButton go=button("SEARCH"); LinearLayout.LayoutParams gp=new LinearLayout.LayoutParams(dp(94),dp(48)); gp.leftMargin=dp(8);
-        searchRow.addView(go,gp); go.setOnClickListener(v -> doSearch());
-        search.setOnEditorActionListener((v,action,event)->{ if(action==EditorInfo.IME_ACTION_SEARCH){doSearch();return true;} return false;});
+        LinearLayout searchRow=new LinearLayout(this); searchRow.setGravity(Gravity.CENTER_VERTICAL);
+        searchRow.setPadding(dp(18),0,dp(18),dp(8));
+        search=new EditText(this); search.setSingleLine(true); search.setTextSize(14);
+        search.setHint("Search movies, series & anime"); search.setPadding(dp(15),0,dp(12),0);
+        search.setBackground(shape(Color.WHITE,22)); search.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+        searchRow.addView(search,new LinearLayout.LayoutParams(0,dp(46),1));
+        MaterialButton go=button("SEARCH"); LinearLayout.LayoutParams gp=new LinearLayout.LayoutParams(dp(86),dp(44));gp.leftMargin=dp(8);
+        searchRow.addView(go,gp);go.setOnClickListener(v->doSearch());
+        search.setOnEditorActionListener((v,a,e)->{if(a==EditorInfo.IME_ACTION_SEARCH){doSearch();return true;}return false;});
         root.addView(searchRow);
 
-        ScrollView navScroll = new ScrollView(this); navScroll.setHorizontalScrollBarEnabled(false);
-        LinearLayout nav = new LinearLayout(this); nav.setPadding(0,dp(14),0,dp(12));
-        String[][] tabs={{"Home","home"},{"Movies","movies"},{"Series","tv-series"},{"Anime","animation"},{"Saved","saved"}};
-        for(String[] tab:tabs){ MaterialButton b=button(tab[0]); LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-2,dp(38)); p.rightMargin=dp(8); nav.addView(b,p);
-            b.setOnClickListener(v->selectTab(tab[1])); }
-        navScroll.addView(nav); root.addView(navScroll);
-        progress=new ProgressBar(this); progress.setVisibility(View.GONE); root.addView(progress);
-        ScrollView scroller=new ScrollView(this); scroller.setFillViewport(true);
-        content=new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL); content.setPadding(0,dp(4),0,dp(24));
-        scroller.addView(content); root.addView(scroller,new LinearLayout.LayoutParams(-1,0,1));
-        TextView footer=text("ZXH-OFFICIAL  •  Made for your screen",10,Color.rgb(132,148,137),false);
-        footer.setGravity(Gravity.CENTER); footer.setPadding(0,dp(8),0,dp(12)); root.addView(footer);
+        progress=new ProgressBar(this);progress.setVisibility(View.GONE);
+        LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(-2,dp(3));pp.gravity=Gravity.CENTER;
+        root.addView(progress,pp);
+        ScrollView scroller=new ScrollView(this);scroller.setFillViewport(true);
+        content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(0,dp(4),0,dp(18));scroller.addView(content);
+        root.addView(scroller,new LinearLayout.LayoutParams(-1,0,1));
+
+        LinearLayout bottom=new LinearLayout(this);bottom.setGravity(Gravity.CENTER);
+        bottom.setPadding(dp(8),dp(8),dp(8),dp(10));bottom.setBackground(shape(Color.WHITE,22));
+        String[][] tabs={{"⌂\nHOME","home"},{"▣\nMOVIES","movies"},{"▤\nSERIES","tv-series"},{"✦\nANIME","animation"},{"♡\nLIST","saved"}};
+        for(String[] tab:tabs){TextView item=text(tab[0],10,Color.rgb(77,101,86),true);item.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(48),1);bottom.addView(item,p);
+            item.setOnClickListener(v->selectTab(tab[1]));}
+        LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2);bp.setMargins(dp(12),dp(4),dp(12),dp(8));root.addView(bottom,bp);
     }
 
     private void selectTab(String tab) {
@@ -145,12 +148,52 @@ public class MainActivity extends AppCompatActivity {
         });
     }
     private void render(JSONArray items) {
-        imageRequests = 0;
-        content.removeAllViews();
+        imageRequests=0;content.removeAllViews();
         if(items.length()==0){showMessage("Nothing here yet","Try another category or search.");return;}
-        TextView section=text(activeTab.equals("home")?"Picked for you":activeTab.replace("-"," ").toUpperCase(),15,Color.rgb(56,79,64),true);
-        section.setPadding(dp(2),dp(8),0,dp(12)); content.addView(section);
-        for(int i=0;i<items.length();i++){ JSONObject item=items.optJSONObject(i); if(item!=null) addItem(item); }
+        JSONObject featured=items.optJSONObject(0);
+        if(featured!=null) addFeatured(featured);
+        TextView section=text(activeTab.equals("home")?"TRENDING NOW":activeTab.replace("-"," ").toUpperCase(),15,Color.rgb(49,73,57),true);
+        section.setPadding(dp(18),dp(18),0,dp(10));content.addView(section);
+        HorizontalScrollView rail=new HorizontalScrollView(this);rail.setHorizontalScrollBarEnabled(false);
+        LinearLayout row=new LinearLayout(this);row.setPadding(dp(16),0,dp(16),dp(8));
+        for(int i=0;i<items.length();i++){JSONObject item=items.optJSONObject(i);if(item!=null)addPosterCard(row,item);}
+        rail.addView(row);content.addView(rail);
+    }
+    private void addFeatured(JSONObject item) {
+        String title=item.optString("name",item.optString("title","Featured"));
+        String poster=item.optString("backdrop_url",item.optString("poster_url",""));
+        MaterialCardView hero=new MaterialCardView(this);hero.setRadius(dp(24));hero.setCardElevation(dp(2));
+        hero.setCardBackgroundColor(Color.rgb(226,235,227));hero.setStrokeWidth(dp(1));hero.setStrokeColor(Color.rgb(233,239,233));
+        LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);
+        ImageView image=new ImageView(this);image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        image.setBackground(shape(Color.rgb(222,232,223),22));box.addView(image,new LinearLayout.LayoutParams(-1,dp(190)));
+        if(!poster.isEmpty()&&imageRequests<18){imageRequests++;loadImage(poster,image);}
+        LinearLayout details=new LinearLayout(this);details.setOrientation(LinearLayout.VERTICAL);details.setPadding(dp(16),dp(12),dp(16),dp(14));
+        TextView eyebrow=text("FEATURED • ZXH CINEBOX",10,Color.rgb(91,121,99),true);details.addView(eyebrow);
+        TextView name=text(title,21,Color.rgb(39,61,47),true);name.setPadding(0,dp(5),0,dp(4));details.addView(name);
+        String meta=item.optString("year","");String rating=item.optString("rating","");
+        details.addView(text((meta.isEmpty()?"":meta+"   ")+(rating.isEmpty()?"":"★ "+rating),12,Color.rgb(105,128,112),false));
+        LinearLayout actions=new LinearLayout(this);actions.setPadding(0,dp(12),0,0);
+        MaterialButton watch=button("▶  WATCH");actions.addView(watch,new LinearLayout.LayoutParams(dp(124),dp(42)));
+        MaterialButton trailer=button("TRAILER");LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(dp(104),dp(42));tp.leftMargin=dp(8);actions.addView(trailer,tp);
+        watch.setOnClickListener(v->openItem(item));
+        trailer.setOnClickListener(v->{String url=item.optString("trailer_url",item.optString("trailer",""));if(url.startsWith("http")){Intent i=new Intent(Intent.ACTION_VIEW,Uri.parse(url));startActivity(i);}else toast("Trailer is not available for this title");});
+        details.addView(actions);box.addView(details);hero.addView(box);
+        LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,-2);hp.setMargins(dp(16),dp(6),dp(16),0);content.addView(hero,hp);
+    }
+    private void addPosterCard(LinearLayout parent,JSONObject item) {
+        String title=item.optString("name",item.optString("title","Untitled"));
+        String poster=item.optString("poster_url","");
+        MaterialCardView card=new MaterialCardView(this);card.setRadius(dp(16));card.setCardElevation(dp(1));
+        card.setCardBackgroundColor(Color.WHITE);card.setStrokeColor(Color.rgb(232,238,232));card.setStrokeWidth(dp(1));
+        LinearLayout column=new LinearLayout(this);column.setOrientation(LinearLayout.VERTICAL);
+        ImageView image=new ImageView(this);image.setScaleType(ImageView.ScaleType.CENTER_CROP);image.setBackground(shape(Color.rgb(230,237,230),14));
+        column.addView(image,new LinearLayout.LayoutParams(dp(126),dp(174)));
+        if(!poster.isEmpty()&&imageRequests<18){imageRequests++;loadImage(poster,image);}
+        TextView label=text(title,12,Color.rgb(46,66,52),true);label.setMaxLines(2);label.setPadding(dp(8),dp(8),dp(8),dp(9));
+        column.addView(label,new LinearLayout.LayoutParams(dp(126),-2));card.addView(column);
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-2,-2);p.rightMargin=dp(10);parent.addView(card,p);
+        card.setOnClickListener(v->openItem(item));
     }
     private void addItem(JSONObject item) {
         String title=item.optString("name",item.optString("title","Untitled"));
