@@ -17,6 +17,7 @@ import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -207,23 +208,21 @@ LIST","saved"}};
         if(items==null || items.length()==0) return;
         LinearLayout heading=new LinearLayout(this);
         heading.setOrientation(LinearLayout.VERTICAL);
-        heading.setPadding(dp(18),dp(20),dp(18),dp(10));
-        heading.addView(text(title,19,Color.rgb(42,64,49),true));
-        TextView desc=text(subtitle,11,Color.rgb(90,101,125),false);
+        heading.setPadding(dp(18),dp(22),dp(18),dp(12));
+        heading.addView(text(title,21,Color.rgb(36,44,61),true));
+        TextView desc=text(subtitle,12,Color.rgb(90,101,125),false);
         desc.setPadding(0,dp(4),0,0); heading.addView(desc);
         content.addView(heading);
-        HorizontalScrollView rail=new HorizontalScrollView(this);
-        rail.setHorizontalScrollBarEnabled(false);
-        rail.setClipToPadding(false);
-        LinearLayout row=new LinearLayout(this);
-        row.setPadding(dp(16),0,dp(16),dp(8));
+        int cardWidth=(getResources().getDisplayMetrics().widthPixels-dp(52))/2;
+        LinearLayout gridRow=null;
         for(int i=0;i<Math.min(items.length(),limit);i++) {
             JSONObject item=items.optJSONObject(i);
-            if(item!=null) addPosterCard(row,item);
+            if(item==null) continue;
+            if(i%2==0){gridRow=new LinearLayout(this);gridRow.setPadding(dp(16),0,dp(16),dp(12));gridRow.setGravity(Gravity.TOP);content.addView(gridRow);}
+            addPosterCard(gridRow,item,cardWidth);
         }
-        rail.addView(row);content.addView(rail);
     }
-    private void render(JSONArray items) {
+        private void render(JSONArray items) {
         imageRequests=0;content.removeAllViews();
         if(items.length()==0){showMessage("Nothing here yet","Try another category or search.");return;}
         if(activeTab.equals("home")) { addFeatured(items.optJSONObject(0)); addHomeSection("Trending Now","The titles everyone is talking about.",items,12); return; }
@@ -235,42 +234,61 @@ LIST","saved"}};
         rail.addView(row);content.addView(rail);
     }
     private void addFeatured(JSONObject item) {
+        if(item==null) return;
         String title=item.optString("name",item.optString("title","Featured"));
         String poster=item.optString("backdrop_url",item.optString("poster_url",""));
-        MaterialCardView hero=new MaterialCardView(this);hero.setRadius(dp(24));hero.setCardElevation(dp(2));
-        hero.setCardBackgroundColor(Color.rgb(255,255,255));hero.setStrokeWidth(dp(1));hero.setStrokeColor(Color.rgb(255,255,255));
-        LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);
+        FrameLayout hero=new FrameLayout(this);
+        hero.setBackground(shape(Color.rgb(36,44,61),28));
+        hero.setClipToOutline(true);
         ImageView image=new ImageView(this);image.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        image.setBackground(shape(Color.rgb(238,242,247),22));box.addView(image,new LinearLayout.LayoutParams(-1,dp(190)));
+        hero.addView(image,new FrameLayout.LayoutParams(-1,dp(340)));
         if(!poster.isEmpty()&&imageRequests<30){imageRequests++;loadImage(poster,image);}
-        LinearLayout details=new LinearLayout(this);details.setOrientation(LinearLayout.VERTICAL);details.setPadding(dp(16),dp(12),dp(16),dp(14));
-        TextView eyebrow=text("FEATURED • ZXH CINEBOX",10,Color.rgb(228,114,89),true);details.addView(eyebrow);
-        TextView name=text(title,21,Color.rgb(36,44,61),true);name.setPadding(0,dp(5),0,dp(4));details.addView(name);
+        View shade=new View(this);
+        android.graphics.drawable.GradientDrawable overlay=new android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{0x22303B55,0xEE202A40});
+        shade.setBackground(overlay);
+        hero.addView(shade,new FrameLayout.LayoutParams(-1,-1));
+        LinearLayout details=new LinearLayout(this);details.setOrientation(LinearLayout.VERTICAL);
+        details.setGravity(Gravity.BOTTOM);details.setPadding(dp(18),dp(20),dp(18),dp(20));
+        TextView eyebrow=text("FEATURED  •  ZXH SAVER",10,Color.WHITE,true);details.addView(eyebrow);
+        TextView name=text(title,25,Color.WHITE,true);name.setPadding(0,dp(7),0,dp(5));details.addView(name);
         String meta=item.optString("year","");String rating=item.optString("rating","");
-        details.addView(text((meta.isEmpty()?"":meta+"   ")+(rating.isEmpty()?"":"★ "+rating),12,Color.rgb(90,101,125),false));
-        LinearLayout actions=new LinearLayout(this);actions.setPadding(0,dp(12),0,0);
-        MaterialButton watch=button("▶  WATCH");actions.addView(watch,new LinearLayout.LayoutParams(dp(124),dp(42)));
+        details.addView(text((meta.isEmpty()?"":meta+"   ")+(rating.isEmpty()?"":"★ "+rating),12,Color.WHITE,false));
+        LinearLayout actions=new LinearLayout(this);actions.setPadding(0,dp(14),0,0);
+        MaterialButton watch=button("▶  WATCH");actions.addView(watch,new LinearLayout.LayoutParams(dp(126),dp(42)));
         MaterialButton trailer=button("TRAILER");LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(dp(104),dp(42));tp.leftMargin=dp(8);actions.addView(trailer,tp);
         watch.setOnClickListener(v->openItem(item));
         trailer.setOnClickListener(v->{String url=item.optString("trailer_url",item.optString("trailer",""));if(url.startsWith("http")){Intent i=new Intent(Intent.ACTION_VIEW,Uri.parse(url));startActivity(i);}else toast("Trailer is not available for this title");});
-        details.addView(actions);box.addView(details);hero.addView(box);
-        LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,-2);hp.setMargins(dp(16),dp(6),dp(16),0);content.addView(hero,hp);
+        details.addView(actions);
+        FrameLayout.LayoutParams dpms=new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM);
+        hero.addView(details,dpms);
+        LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,-2);hp.setMargins(dp(14),dp(8),dp(14),dp(4));content.addView(hero,hp);
     }
-    private void addPosterCard(LinearLayout parent,JSONObject item) {
+        private void addPosterCard(LinearLayout parent,JSONObject item) {
+        int width=(getResources().getDisplayMetrics().widthPixels-dp(52))/2;
+        addPosterCard(parent,item,width);
+    }
+    private void addPosterCard(LinearLayout parent,JSONObject item,int width) {
         String title=item.optString("name",item.optString("title","Untitled"));
         String poster=item.optString("poster_url","");
-        MaterialCardView card=new MaterialCardView(this);card.setRadius(dp(16));card.setCardElevation(dp(1));
-        card.setCardBackgroundColor(Color.WHITE);card.setStrokeColor(Color.rgb(232,238,232));card.setStrokeWidth(dp(1));
+        MaterialCardView card=new MaterialCardView(this);card.setRadius(dp(22));card.setCardElevation(dp(2));
+        card.setCardBackgroundColor(Color.rgb(255,255,255));card.setStrokeColor(Color.rgb(255,255,255));card.setStrokeWidth(dp(1));
         LinearLayout column=new LinearLayout(this);column.setOrientation(LinearLayout.VERTICAL);
-        ImageView image=new ImageView(this);image.setScaleType(ImageView.ScaleType.CENTER_CROP);image.setBackground(shape(Color.rgb(238,242,247),14));
-        column.addView(image,new LinearLayout.LayoutParams(dp(126),dp(174)));
-        if(!poster.isEmpty()&&imageRequests<18){imageRequests++;loadImage(poster,image);}
-        TextView label=text(title,12,Color.rgb(36,44,61),true);label.setMaxLines(2);label.setPadding(dp(8),dp(8),dp(8),dp(9));
-        column.addView(label,new LinearLayout.LayoutParams(dp(126),-2));card.addView(column);
-        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-2,-2);p.rightMargin=dp(10);parent.addView(card,p);
+        ImageView image=new ImageView(this);image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        image.setBackground(shape(Color.rgb(232,237,245),18));
+        column.addView(image,new LinearLayout.LayoutParams(width-dp(18),(int)((width-dp(18))*1.42f)));
+        if(!poster.isEmpty()&&imageRequests<30){imageRequests++;loadImage(poster,image);}
+        TextView label=text(title,13,Color.rgb(36,44,61),true);label.setMaxLines(2);label.setPadding(dp(9),dp(9),dp(9),dp(3));
+        column.addView(label,new LinearLayout.LayoutParams(width-dp(18),-2));
+        String year=item.optString("year","");String rating=item.optString("rating","");
+        TextView meta=text((year.isEmpty()?"":year)+(rating.isEmpty()?"":"   ★ "+rating),11,Color.rgb(90,101,125),false);
+        meta.setPadding(dp(9),dp(3),dp(9),dp(10));column.addView(meta);
+        card.addView(column);
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(width,-2);p.rightMargin=dp(10);parent.addView(card,p);
         card.setOnClickListener(v->openItem(item));
     }
-    private void addItem(JSONObject item) {
+        private void addItem(JSONObject item) {
         String title=item.optString("name",item.optString("title","Untitled"));
         String slug=item.optString("slug",""); String id=item.optString("subject_id","");
         String poster=item.optString("poster_url","");
