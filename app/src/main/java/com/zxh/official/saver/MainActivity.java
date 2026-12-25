@@ -67,34 +67,34 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton button(String label) {
         MaterialButton b = new MaterialButton(this); b.setText(label); b.setTextSize(12);
         b.setCornerRadius(dp(18)); b.setInsetTop(0); b.setInsetBottom(0);
-        b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(225,235,228)));
-        b.setTextColor(Color.rgb(54,83,68)); return b;
+        b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(228,114,89)));
+        b.setTextColor(Color.WHITE); return b;
     }
 
     private void buildUi() {
         root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.rgb(246,248,245));
+        root.setBackgroundColor(Color.rgb(238,242,247));
         setContentView(root);
         LinearLayout header = new LinearLayout(this); header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(dp(18),dp(14),dp(18),dp(10));
-        TextView logo=text("ZXH",25,Color.rgb(42,66,52),true);
-        TextView brand=text(" CINEBOX",16,Color.rgb(106,128,114),true);
+        header.setPadding(dp(18),dp(12),dp(18),dp(12));\n        header.setBackground(shape(Color.rgb(246,248,252),30));\n        header.setElevation(dp(5));\n        LinearLayout.LayoutParams headerParams=new LinearLayout.LayoutParams(-1,-2);\n        headerParams.setMargins(dp(12),dp(12),dp(12),dp(10));
+        TextView logo=text("ZXH",25,Color.rgb(36,44,61),true);
+        TextView brand=text(" CINEBOX",16,Color.rgb(228,114,89),true);
         header.addView(logo); header.addView(brand);
         View gap=new View(this); header.addView(gap,new LinearLayout.LayoutParams(0,1,1));
         MaterialButton myList=button("MY LIST"); header.addView(myList,new LinearLayout.LayoutParams(dp(92),dp(36)));
         myList.setOnClickListener(v->selectTab("saved"));
-        root.addView(header);
+        root.addView(header,headerParams);
 
         LinearLayout searchRow=new LinearLayout(this); searchRow.setGravity(Gravity.CENTER_VERTICAL);
         searchRow.setPadding(dp(18),0,dp(18),dp(8));
         search=new EditText(this); search.setSingleLine(true); search.setTextSize(14);
         search.setHint("Search movies, series & anime"); search.setPadding(dp(15),0,dp(12),0);
-        search.setBackground(shape(Color.WHITE,22)); search.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+        search.setBackground(shape(Color.rgb(232,237,245),24)); search.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         searchRow.addView(search,new LinearLayout.LayoutParams(0,dp(46),1));
         MaterialButton go=button("SEARCH"); LinearLayout.LayoutParams gp=new LinearLayout.LayoutParams(dp(86),dp(44));gp.leftMargin=dp(8);
         searchRow.addView(go,gp);go.setOnClickListener(v->doSearch());
         search.setOnEditorActionListener((v,a,e)->{if(a==EditorInfo.IME_ACTION_SEARCH){doSearch();return true;}return false;});
-        root.addView(searchRow);
+        root.addView(searchRow);\n\n        HorizontalScrollView filterScroll=new HorizontalScrollView(this);\n        filterScroll.setHorizontalScrollBarEnabled(false);\n        LinearLayout filters=new LinearLayout(this);\n        filters.setGravity(Gravity.CENTER_VERTICAL);\n        filters.setPadding(dp(16),dp(2),dp(16),dp(10));\n        String[][] filterTabs={{"All","home"},{"Movies","movies"},{"Series","tv-series"},{"Anime","animation"}};\n        for(String[] tab:filterTabs){MaterialButton chip=button(tab[0]);chip.setCornerRadius(dp(22));LinearLayout.LayoutParams chipParams=new LinearLayout.LayoutParams(-2,dp(36));chipParams.rightMargin=dp(8);filters.addView(chip,chipParams);chip.setOnClickListener(v->selectTab(tab[1]));}\n        filterScroll.addView(filters);root.addView(filterScroll);
 
         progress=new ProgressBar(this);progress.setVisibility(View.GONE);
         LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(-2,dp(3));pp.gravity=Gravity.CENTER;
@@ -105,9 +105,9 @@ public class MainActivity extends AppCompatActivity {
         root.addView(scroller,new LinearLayout.LayoutParams(-1,0,1));
 
         LinearLayout bottom=new LinearLayout(this);bottom.setGravity(Gravity.CENTER);
-        bottom.setPadding(dp(8),dp(8),dp(8),dp(10));bottom.setBackground(shape(Color.WHITE,22));
+        bottom.setPadding(dp(8),dp(8),dp(8),dp(10));bottom.setBackground(shape(Color.rgb(246,248,252),28));bottom.setElevation(dp(8));
         String[][] tabs={{"⌂\nHOME","home"},{"▣\nMOVIES","movies"},{"▤\nSERIES","tv-series"},{"✦\nANIME","animation"},{"♡\nLIST","saved"}};
-        for(String[] tab:tabs){TextView item=text(tab[0],10,Color.rgb(77,101,86),true);item.setGravity(Gravity.CENTER);
+        for(String[] tab:tabs){TextView item=text(tab[0],10,Color.rgb(90,101,125),true);item.setGravity(Gravity.CENTER);
             LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(48),1);bottom.addView(item,p);
             item.setOnClickListener(v->selectTab(tab[1]));}
         LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2);bp.setMargins(dp(12),dp(4),dp(12),dp(8));root.addView(bottom,bp);
@@ -191,7 +191,7 @@ public class MainActivity extends AppCompatActivity {
         heading.setOrientation(LinearLayout.VERTICAL);
         heading.setPadding(dp(18),dp(20),dp(18),dp(10));
         heading.addView(text(title,19,Color.rgb(42,64,49),true));
-        TextView desc=text(subtitle,11,Color.rgb(119,139,124),false);
+        TextView desc=text(subtitle,11,Color.rgb(90,101,125),false);
         desc.setPadding(0,dp(4),0,0); heading.addView(desc);
         content.addView(heading);
         HorizontalScrollView rail=new HorizontalScrollView(this);
@@ -209,7 +209,7 @@ public class MainActivity extends AppCompatActivity {
         imageRequests=0;content.removeAllViews();
         if(items.length()==0){showMessage("Nothing here yet","Try another category or search.");return;}
         if(activeTab.equals("home")) { addFeatured(items.optJSONObject(0)); addHomeSection("Trending Now","The titles everyone is talking about.",items,12); return; }
-        TextView heading=text(activeTab.replace("-"," ").toUpperCase(),19,Color.rgb(49,73,57),true);
+        TextView heading=text(activeTab.replace("-"," ").toUpperCase(),19,Color.rgb(36,44,61),true);
         heading.setPadding(dp(18),dp(18),0,dp(10));content.addView(heading);
         HorizontalScrollView rail=new HorizontalScrollView(this);rail.setHorizontalScrollBarEnabled(false);
         LinearLayout row=new LinearLayout(this);row.setPadding(dp(16),0,dp(16),dp(8));
@@ -220,16 +220,16 @@ public class MainActivity extends AppCompatActivity {
         String title=item.optString("name",item.optString("title","Featured"));
         String poster=item.optString("backdrop_url",item.optString("poster_url",""));
         MaterialCardView hero=new MaterialCardView(this);hero.setRadius(dp(24));hero.setCardElevation(dp(2));
-        hero.setCardBackgroundColor(Color.rgb(226,235,227));hero.setStrokeWidth(dp(1));hero.setStrokeColor(Color.rgb(233,239,233));
+        hero.setCardBackgroundColor(Color.rgb(255,255,255));hero.setStrokeWidth(dp(1));hero.setStrokeColor(Color.rgb(255,255,255));
         LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);
         ImageView image=new ImageView(this);image.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        image.setBackground(shape(Color.rgb(222,232,223),22));box.addView(image,new LinearLayout.LayoutParams(-1,dp(190)));
+        image.setBackground(shape(Color.rgb(238,242,247),22));box.addView(image,new LinearLayout.LayoutParams(-1,dp(190)));
         if(!poster.isEmpty()&&imageRequests<30){imageRequests++;loadImage(poster,image);}
         LinearLayout details=new LinearLayout(this);details.setOrientation(LinearLayout.VERTICAL);details.setPadding(dp(16),dp(12),dp(16),dp(14));
-        TextView eyebrow=text("FEATURED • ZXH CINEBOX",10,Color.rgb(91,121,99),true);details.addView(eyebrow);
-        TextView name=text(title,21,Color.rgb(39,61,47),true);name.setPadding(0,dp(5),0,dp(4));details.addView(name);
+        TextView eyebrow=text("FEATURED • ZXH CINEBOX",10,Color.rgb(228,114,89),true);details.addView(eyebrow);
+        TextView name=text(title,21,Color.rgb(36,44,61),true);name.setPadding(0,dp(5),0,dp(4));details.addView(name);
         String meta=item.optString("year","");String rating=item.optString("rating","");
-        details.addView(text((meta.isEmpty()?"":meta+"   ")+(rating.isEmpty()?"":"★ "+rating),12,Color.rgb(105,128,112),false));
+        details.addView(text((meta.isEmpty()?"":meta+"   ")+(rating.isEmpty()?"":"★ "+rating),12,Color.rgb(90,101,125),false));
         LinearLayout actions=new LinearLayout(this);actions.setPadding(0,dp(12),0,0);
         MaterialButton watch=button("▶  WATCH");actions.addView(watch,new LinearLayout.LayoutParams(dp(124),dp(42)));
         MaterialButton trailer=button("TRAILER");LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(dp(104),dp(42));tp.leftMargin=dp(8);actions.addView(trailer,tp);
@@ -244,10 +244,10 @@ public class MainActivity extends AppCompatActivity {
         MaterialCardView card=new MaterialCardView(this);card.setRadius(dp(16));card.setCardElevation(dp(1));
         card.setCardBackgroundColor(Color.WHITE);card.setStrokeColor(Color.rgb(232,238,232));card.setStrokeWidth(dp(1));
         LinearLayout column=new LinearLayout(this);column.setOrientation(LinearLayout.VERTICAL);
-        ImageView image=new ImageView(this);image.setScaleType(ImageView.ScaleType.CENTER_CROP);image.setBackground(shape(Color.rgb(230,237,230),14));
+        ImageView image=new ImageView(this);image.setScaleType(ImageView.ScaleType.CENTER_CROP);image.setBackground(shape(Color.rgb(238,242,247),14));
         column.addView(image,new LinearLayout.LayoutParams(dp(126),dp(174)));
         if(!poster.isEmpty()&&imageRequests<18){imageRequests++;loadImage(poster,image);}
-        TextView label=text(title,12,Color.rgb(46,66,52),true);label.setMaxLines(2);label.setPadding(dp(8),dp(8),dp(8),dp(9));
+        TextView label=text(title,12,Color.rgb(36,44,61),true);label.setMaxLines(2);label.setPadding(dp(8),dp(8),dp(8),dp(9));
         column.addView(label,new LinearLayout.LayoutParams(dp(126),-2));card.addView(column);
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-2,-2);p.rightMargin=dp(10);parent.addView(card,p);
         card.setOnClickListener(v->openItem(item));
@@ -257,15 +257,15 @@ public class MainActivity extends AppCompatActivity {
         String slug=item.optString("slug",""); String id=item.optString("subject_id","");
         String poster=item.optString("poster_url","");
         MaterialCardView card=new MaterialCardView(this); card.setRadius(dp(20)); card.setCardElevation(dp(1));
-        card.setCardBackgroundColor(Color.WHITE); card.setStrokeColor(Color.rgb(231,238,231)); card.setStrokeWidth(dp(1));
+        card.setCardBackgroundColor(Color.WHITE); card.setStrokeColor(Color.rgb(255,255,255)); card.setStrokeWidth(dp(1));
         LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(dp(10),dp(10),dp(10),dp(10));
-        ImageView image=new ImageView(this); image.setScaleType(ImageView.ScaleType.CENTER_CROP); image.setBackground(shape(Color.rgb(231,238,232),12));
+        ImageView image=new ImageView(this); image.setScaleType(ImageView.ScaleType.CENTER_CROP); image.setBackground(shape(Color.rgb(238,242,247),12));
         row.addView(image,new LinearLayout.LayoutParams(dp(82),dp(112)));
         if(!poster.isEmpty() && imageRequests < 18) { imageRequests++; loadImage(poster,image); }
         LinearLayout info=new LinearLayout(this); info.setOrientation(LinearLayout.VERTICAL); info.setPadding(dp(12),0,dp(6),0);
         info.addView(text(title,15,Color.rgb(45,65,52),true));
         String meta=item.optString("year",""); String rating=item.optString("rating","");
-        TextView sub=text((meta.isEmpty()?"Movie":meta)+(rating.isEmpty()?"":"  •  ★ "+rating),11,Color.rgb(125,143,130),false);
+        TextView sub=text((meta.isEmpty()?"Movie":meta)+(rating.isEmpty()?"":"  •  ★ "+rating),11,Color.rgb(130,143,168),false);
         sub.setPadding(0,dp(6),0,dp(9)); info.addView(sub);
         LinearLayout actions=new LinearLayout(this);
         MaterialButton play=button("OPEN"); actions.addView(play,new LinearLayout.LayoutParams(dp(84),dp(36)));
@@ -302,7 +302,7 @@ public class MainActivity extends AppCompatActivity {
     }
     private void showMessage(String title,String message) {
         content.removeAllViews(); TextView t=text(title,18,Color.rgb(54,78,63),true); t.setPadding(dp(4),dp(35),0,dp(8));content.addView(t);
-        TextView m=text(message,13,Color.rgb(119,139,124),false);content.addView(m);
+        TextView m=text(message,13,Color.rgb(90,101,125),false);content.addView(m);
     }
     private void loadImage(String url,ImageView target) {
         Bitmap cached = imageCache.get(url);
