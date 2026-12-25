@@ -76,7 +76,11 @@ public class MainActivity extends AppCompatActivity {
         root.setBackgroundColor(Color.rgb(238,242,247));
         setContentView(root);
         LinearLayout header = new LinearLayout(this); header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(dp(18),dp(12),dp(18),dp(12));\n        header.setBackground(shape(Color.rgb(246,248,252),30));\n        header.setElevation(dp(5));\n        LinearLayout.LayoutParams headerParams=new LinearLayout.LayoutParams(-1,-2);\n        headerParams.setMargins(dp(12),dp(12),dp(12),dp(10));
+        header.setPadding(dp(18),dp(12),dp(18),dp(12));
+        header.setBackground(shape(Color.rgb(246,248,252),30));
+        header.setElevation(dp(5));
+        LinearLayout.LayoutParams headerParams=new LinearLayout.LayoutParams(-1,-2);
+        headerParams.setMargins(dp(12),dp(12),dp(12),dp(10));
         TextView logo=text("ZXH",25,Color.rgb(36,44,61),true);
         TextView brand=text(" CINEBOX",16,Color.rgb(228,114,89),true);
         header.addView(logo); header.addView(brand);
@@ -94,7 +98,15 @@ public class MainActivity extends AppCompatActivity {
         MaterialButton go=button("SEARCH"); LinearLayout.LayoutParams gp=new LinearLayout.LayoutParams(dp(86),dp(44));gp.leftMargin=dp(8);
         searchRow.addView(go,gp);go.setOnClickListener(v->doSearch());
         search.setOnEditorActionListener((v,a,e)->{if(a==EditorInfo.IME_ACTION_SEARCH){doSearch();return true;}return false;});
-        root.addView(searchRow);\n\n        HorizontalScrollView filterScroll=new HorizontalScrollView(this);\n        filterScroll.setHorizontalScrollBarEnabled(false);\n        LinearLayout filters=new LinearLayout(this);\n        filters.setGravity(Gravity.CENTER_VERTICAL);\n        filters.setPadding(dp(16),dp(2),dp(16),dp(10));\n        String[][] filterTabs={{"All","home"},{"Movies","movies"},{"Series","tv-series"},{"Anime","animation"}};\n        for(String[] tab:filterTabs){MaterialButton chip=button(tab[0]);chip.setCornerRadius(dp(22));LinearLayout.LayoutParams chipParams=new LinearLayout.LayoutParams(-2,dp(36));chipParams.rightMargin=dp(8);filters.addView(chip,chipParams);chip.setOnClickListener(v->selectTab(tab[1]));}\n        filterScroll.addView(filters);root.addView(filterScroll);
+        root.addView(searchRow);\n
+        HorizontalScrollView filterScroll=new HorizontalScrollView(this);
+        filterScroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout filters=new LinearLayout(this);
+        filters.setGravity(Gravity.CENTER_VERTICAL);
+        filters.setPadding(dp(16),dp(2),dp(16),dp(10));
+        String[][] filterTabs={{"All","home"},{"Movies","movies"},{"Series","tv-series"},{"Anime","animation"}};
+        for(String[] tab:filterTabs){MaterialButton chip=button(tab[0]);chip.setCornerRadius(dp(22));LinearLayout.LayoutParams chipParams=new LinearLayout.LayoutParams(-2,dp(36));chipParams.rightMargin=dp(8);filters.addView(chip,chipParams);chip.setOnClickListener(v->selectTab(tab[1]));}
+        filterScroll.addView(filters);root.addView(filterScroll);
 
         progress=new ProgressBar(this);progress.setVisibility(View.GONE);
         LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(-2,dp(3));pp.gravity=Gravity.CENTER;
