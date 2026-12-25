@@ -53,7 +53,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(state);
         prefs = getSharedPreferences("zxh_saver", MODE_PRIVATE);
         buildUi();
-        load("/home/all", "items");
+        loadHome();
     }
 
     private int dp(float n) { return (int)(n * getResources().getDisplayMetrics().density + .5f); }
@@ -116,7 +116,8 @@ public class MainActivity extends AppCompatActivity {
     private void selectTab(String tab) {
         activeTab=tab;
         if(tab.equals("saved")) { showSaved(); return; }
-        String path=tab.equals("home")?"/home/all":"/"+tab+"?page=1";
+        if(tab.equals("home")) { loadHome(); return; }
+        String path="/"+tab+"?page=1";
         load(path,"items");
     }
     private void doSearch() {
@@ -148,16 +149,71 @@ public class MainActivity extends AppCompatActivity {
             } catch(Exception e){ runOnUiThread(()->{progress.setVisibility(View.GONE); if (cached == null) showMessage("Connection issue","No cached results. Check connection and retry."); else toast("Showing saved results — refresh failed");}); }
         });
     }
+    private void loadHome() {
+        activeTab="home";
+        progress.setVisibility(View.VISIBLE);
+        content.removeAllViews();
+        showMessage("Discover something great","Loading the latest movies, series and anime…");
+        io.execute(()->{
+            JSONArray trending=new JSONArray(), movies=new JSONArray(), series=new JSONArray(), anime=new JSONArray();
+            try { trending=ApiClient.get(API+"/home/all").optJSONArray("items"); } catch(Exception ignored) {}
+            try { movies=ApiClient.get(API+"/movies?page=1").optJSONArray("items"); } catch(Exception ignored) {}
+            try { series=ApiClient.get(API+"/tv-series?page=1").optJSONArray("items"); } catch(Exception ignored) {}
+            try { anime=ApiClient.get(API+"/animation?page=1").optJSONArray("items"); } catch(Exception ignored) {}
+            JSONArray t=trending==null?new JSONArray():trending;
+            JSONArray m=movies==null?new JSONArray():movies;
+            JSONArray tv=series==null?new JSONArray():series;
+            JSONArray a=anime==null?new JSONArray():anime;
+            runOnUiThread(()->{
+                progress.setVisibility(View.GONE);
+                imageRequests=0;
+                content.removeAllViews();
+                if(t.length()==0 && m.length()==0 && tv.length()==0 && a.length()==0) {
+                    showMessage("Unable to load CineBox","Check your connection and try again.");
+                    return;
+                }
+                currentItems=t;
+                if(t.length()>0) addFeatured(t.optJSONObject(0));
+                addHomeSection("Trending Now","The titles everyone is talking about.",t,8);
+                addHomeSection("Movies","Big-screen stories to watch next.",m,8);
+                addHomeSection("Series","Your next series obsession starts here.",tv,8);
+                addHomeSection("Anime","Animation, action and new worlds.",a,8);
+                TextView footer=text("ZXH SAVER  •  MOVIES, SERIES & ANIME",10,Color.rgb(126,145,132),true);
+                footer.setGravity(Gravity.CENTER);
+                footer.setPadding(0,dp(24),0,dp(18));
+                content.addView(footer);
+            });
+        });
+    }
+    private void addHomeSection(String title,String subtitle,JSONArray items,int limit) {
+        if(items==null || items.length()==0) return;
+        LinearLayout heading=new LinearLayout(this);
+        heading.setOrientation(LinearLayout.VERTICAL);
+        heading.setPadding(dp(18),dp(20),dp(18),dp(10));
+        heading.addView(text(title,19,Color.rgb(42,64,49),true));
+        TextView desc=text(subtitle,11,Color.rgb(119,139,124),false);
+        desc.setPadding(0,dp(4),0,0); heading.addView(desc);
+        content.addView(heading);
+        HorizontalScrollView rail=new HorizontalScrollView(this);
+        rail.setHorizontalScrollBarEnabled(false);
+        rail.setClipToPadding(false);
+        LinearLayout row=new LinearLayout(this);
+        row.setPadding(dp(16),0,dp(16),dp(8));
+        for(int i=0;i<Math.min(items.length(),limit);i++) {
+            JSONObject item=items.optJSONObject(i);
+            if(item!=null) addPosterCard(row,item);
+        }
+        rail.addView(row);content.addView(rail);
+    }
     private void render(JSONArray items) {
         imageRequests=0;content.removeAllViews();
         if(items.length()==0){showMessage("Nothing here yet","Try another category or search.");return;}
-        JSONObject featured=items.optJSONObject(0);
-        if(featured!=null) addFeatured(featured);
-        TextView section=text(activeTab.equals("home")?"TRENDING NOW":activeTab.replace("-"," ").toUpperCase(),15,Color.rgb(49,73,57),true);
-        section.setPadding(dp(18),dp(18),0,dp(10));content.addView(section);
+        if(activeTab.equals("home")) { addFeatured(items.optJSONObject(0)); addHomeSection("Trending Now","The titles everyone is talking about.",items,12); return; }
+        TextView heading=text(activeTab.replace("-"," ").toUpperCase(),19,Color.rgb(49,73,57),true);
+        heading.setPadding(dp(18),dp(18),0,dp(10));content.addView(heading);
         HorizontalScrollView rail=new HorizontalScrollView(this);rail.setHorizontalScrollBarEnabled(false);
         LinearLayout row=new LinearLayout(this);row.setPadding(dp(16),0,dp(16),dp(8));
-        for(int i=0;i<Math.min(items.length(),12);i++){JSONObject item=items.optJSONObject(i);if(item!=null)addPosterCard(row,item);}
+        for(int i=0;i<Math.min(items.length(),24);i++){JSONObject item=items.optJSONObject(i);if(item!=null)addPosterCard(row,item);}
         rail.addView(row);content.addView(rail);
     }
     private void addFeatured(JSONObject item) {
@@ -168,7 +224,7 @@ public class MainActivity extends AppCompatActivity {
         LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);
         ImageView image=new ImageView(this);image.setScaleType(ImageView.ScaleType.CENTER_CROP);
         image.setBackground(shape(Color.rgb(222,232,223),22));box.addView(image,new LinearLayout.LayoutParams(-1,dp(190)));
-        if(!poster.isEmpty()&&imageRequests<18){imageRequests++;loadImage(poster,image);}
+        if(!poster.isEmpty()&&imageRequests<30){imageRequests++;loadImage(poster,image);}
         LinearLayout details=new LinearLayout(this);details.setOrientation(LinearLayout.VERTICAL);details.setPadding(dp(16),dp(12),dp(16),dp(14));
         TextView eyebrow=text("FEATURED • ZXH CINEBOX",10,Color.rgb(91,121,99),true);details.addView(eyebrow);
         TextView name=text(title,21,Color.rgb(39,61,47),true);name.setPadding(0,dp(5),0,dp(4));details.addView(name);
