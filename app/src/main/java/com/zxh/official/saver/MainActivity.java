@@ -5,6 +5,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.util.LruCache;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
@@ -32,7 +35,12 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends AppCompatActivity {
     private static final String API = "https://zxh-moviebox-api.vercel.app";
-    private final ExecutorService io = Executors.newFixedThreadPool(4);
+    private final ExecutorService io = Executors.newFixedThreadPool(2);
+    private final ExecutorService imageIo = Executors.newSingleThreadExecutor();
+    private final LruCache<String, Bitmap> imageCache = new LruCache<String, Bitmap>(8 * 1024 * 1024) {
+        @Override protected int sizeOf(String key, Bitmap value) { return value.getByteCount(); }
+    };
+    private int imageRequests = 0;
     private LinearLayout content, root;
     private EditText search;
     private ProgressBar progress;
@@ -113,18 +121,31 @@ public class MainActivity extends AppCompatActivity {
         catch(Exception e){ toast("Search could not start"); }
     }
     private void load(String path,String key) {
-        progress.setVisibility(View.VISIBLE); content.removeAllViews();
+        progress.setVisibility(View.VISIBLE);
+        String cacheKey = "api_cache_" + path.hashCode();
+        String cached = prefs.getString(cacheKey, null);
+        if (cached != null) {
+            try {
+                JSONArray oldItems = new JSONObject(cached).optJSONArray(key);
+                if (oldItems != null) { currentItems = oldItems; render(oldItems); }
+            } catch (Exception ignored) {}
+        } else {
+            content.removeAllViews();
+        }
         io.execute(()->{
             try {
                 JSONObject result=ApiClient.get(API+path);
+                String raw = result.toString();
+                if (raw.length() < 300000) prefs.edit().putString(cacheKey, raw).apply();
                 JSONArray items=result.optJSONArray(key);
                 if(items==null) items=new JSONArray();
                 JSONArray finalItems=items;
                 runOnUiThread(()->{progress.setVisibility(View.GONE); currentItems=finalItems; render(finalItems);});
-            } catch(Exception e){ runOnUiThread(()->{progress.setVisibility(View.GONE); showMessage("Connection issue","Please try again. "+e.getMessage());}); }
+            } catch(Exception e){ runOnUiThread(()->{progress.setVisibility(View.GONE); if (cached == null) showMessage("Connection issue","No cached results. Check connection and retry."); else toast("Showing saved results — refresh failed");}); }
         });
     }
     private void render(JSONArray items) {
+        imageRequests = 0;
         content.removeAllViews();
         if(items.length()==0){showMessage("Nothing here yet","Try another category or search.");return;}
         TextView section=text(activeTab.equals("home")?"Picked for you":activeTab.replace("-"," ").toUpperCase(),15,Color.rgb(56,79,64),true);
@@ -140,7 +161,7 @@ public class MainActivity extends AppCompatActivity {
         LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(dp(10),dp(10),dp(10),dp(10));
         ImageView image=new ImageView(this); image.setScaleType(ImageView.ScaleType.CENTER_CROP); image.setBackground(shape(Color.rgb(231,238,232),12));
         row.addView(image,new LinearLayout.LayoutParams(dp(82),dp(112)));
-        if(!poster.isEmpty()) loadImage(poster,image);
+        if(!poster.isEmpty() && imageRequests < 18) { imageRequests++; loadImage(poster,image); }
         LinearLayout info=new LinearLayout(this); info.setOrientation(LinearLayout.VERTICAL); info.setPadding(dp(12),0,dp(6),0);
         info.addView(text(title,15,Color.rgb(45,65,52),true));
         String meta=item.optString("year",""); String rating=item.optString("rating","");
@@ -184,7 +205,35 @@ public class MainActivity extends AppCompatActivity {
         TextView m=text(message,13,Color.rgb(119,139,124),false);content.addView(m);
     }
     private void loadImage(String url,ImageView target) {
-        io.execute(()->{try{HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();c.setConnectTimeout(8000);c.setReadTimeout(10000);c.setInstanceFollowRedirects(true);android.graphics.Bitmap b=android.graphics.BitmapFactory.decodeStream(c.getInputStream());c.disconnect();if(b!=null)runOnUiThread(()->target.setImageBitmap(b));}catch(Exception ignored){}});
+        Bitmap cached = imageCache.get(url);
+        if (cached != null) { target.setImageBitmap(cached); return; }
+        target.setTag(url);
+        imageIo.execute(()->{
+            HttpURLConnection connection = null;
+            try {
+                connection=(HttpURLConnection)new URL(url).openConnection();
+                connection.setConnectTimeout(5000); connection.setReadTimeout(7000);
+                connection.setInstanceFollowRedirects(true);
+                connection.setRequestProperty("User-Agent","ZXH-SAVER/1.0 Android");
+                Bitmap bitmap;
+                try (java.io.InputStream in = connection.getInputStream()) {
+                    BitmapFactory.Options options = new BitmapFactory.Options();
+                    options.inSampleSize = 2;
+                    bitmap = BitmapFactory.decodeStream(in, null, options);
+                }
+                if(bitmap!=null) {
+                    imageCache.put(url, bitmap);
+                    runOnUiThread(()->{if(url.equals(target.getTag())) target.setImageBitmap(bitmap);});
+                }
+            } catch(Exception ignored) {
+            } finally { if(connection!=null) connection.disconnect(); }
+        });
+    }
+
+    @Override protected void onDestroy() {
+        super.onDestroy();
+        io.shutdown();
+        imageIo.shutdown();
     }
     private void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
     static String apiBase(){return API;}
