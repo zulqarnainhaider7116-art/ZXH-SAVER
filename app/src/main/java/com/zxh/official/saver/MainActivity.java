@@ -452,7 +452,7 @@ public class MainActivity extends AppCompatActivity {
                 if(!stream.optBoolean("has_resource")||sources==null||sources.length()==0) throw new Exception("No playable source available");
                 String proxy=API+"/api/stream/"+URLEncoder.encode(id,"UTF-8")+"/proxy?detail_path="+URLEncoder.encode(slug,"UTF-8")+"&se=1&ep=1&res=best";
                 prefs.edit().putString("last_title",item.optString("name","ZXH SAVER")).putString("last_slug",slug).putString("last_id",id).apply();
-                runOnUiThread(()->{progress.setVisibility(View.GONE);Intent intent=new Intent(this,PlayerActivity.class);intent.putExtra("title",item.optString("name","Now playing"));intent.putExtra("url",proxy);intent.putExtra("slug",slug);intent.putExtra("subject_id",id);startActivity(intent);});
+                runOnUiThread(()->{progress.setVisibility(View.GONE);Intent intent=new Intent(this,PlayerActivity.class);intent.putExtra("title",item.optString("name","Now playing"));intent.putExtra("url",proxy);intent.putExtra("slug",slug);intent.putExtra("subject_id",id);intent.putExtra("detail_json",detail.toString());startActivity(intent);});
             } catch(Exception e){runOnUiThread(()->{progress.setVisibility(View.GONE);toast("Playback unavailable: "+e.getMessage());});}
         });
     }
