@@ -228,25 +228,7 @@ public class MainActivity extends AppCompatActivity {
             shown++;
         }
     }
-    private void addHomeSection(String title,String subtitle,JSONArray items,int limit) {
-        if(items==null || items.length()==0) return;
-        LinearLayout heading=new LinearLayout(this);
-        heading.setOrientation(LinearLayout.VERTICAL);
-        heading.setPadding(dp(18),dp(22),dp(18),dp(12));
-        heading.addView(text(title,21,Color.rgb(36,44,61),true));
-        TextView desc=text(subtitle,12,Color.rgb(90,101,125),false);
-        desc.setPadding(0,dp(4),0,0); heading.addView(desc);
-        content.addView(heading);
-        int cardWidth=(getResources().getDisplayMetrics().widthPixels-dp(52))/2;
-        LinearLayout gridRow=null;
-        for(int i=0;i<Math.min(items.length(),limit);i++) {
-            JSONObject item=items.optJSONObject(i);
-            if(item==null) continue;
-            if(i%2==0){gridRow=new LinearLayout(this);gridRow.setPadding(dp(16),0,dp(16),dp(12));gridRow.setGravity(Gravity.TOP);content.addView(gridRow);}
-            addPosterCard(gridRow,item,cardWidth);
-        }
-    }
-        private void render(JSONArray items) {
+    private void render(JSONArray items) {
         imageRequests=0;
         content.removeAllViews();
         if(items.length()==0){
