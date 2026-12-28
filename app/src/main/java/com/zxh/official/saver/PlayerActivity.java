@@ -174,25 +174,26 @@ public class PlayerActivity extends AppCompatActivity {
         }
     }
     private void loadEpisode(int season,int episode,boolean showToast){
-        if(subjectId==null||slug==null)return;
+        if(subjectId==null||subjectId.isEmpty())return;
         downloadButton.setEnabled(false);downloadButton.setText("LOADING…");
         io.execute(()->{
             try{
-                String base=MainActivity.apiBase()+"/api/stream/"+URLEncoder.encode(subjectId,"UTF-8")+"?detail_path="+URLEncoder.encode(slug,"UTF-8")+"&se="+season+"&ep="+episode;
-                JSONObject stream=ApiClient.get(base);JSONArray sources=stream.optJSONArray("sources");
-                if(!stream.optBoolean("has_resource")||sources==null||sources.length()==0)throw new Exception("No playable source for this episode");
-                String nextUrl=MainActivity.apiBase()+"/api/stream/"+URLEncoder.encode(subjectId,"UTF-8")+"/proxy?detail_path="+URLEncoder.encode(slug,"UTF-8")+"&se="+season+"&ep="+episode+"&res=best";
-                ArrayList<MediaItem.SubtitleConfiguration> subtitles=new ArrayList<>();
-                try{
-                    JSONObject captions=ApiClient.get(MainActivity.apiBase()+"/api/stream/"+URLEncoder.encode(subjectId,"UTF-8")+"/captions?detail_path="+URLEncoder.encode(slug,"UTF-8")+"&se="+season+"&ep="+episode);
-                    JSONArray list=captions.optJSONArray("captions");
-                    if(list!=null)for(int i=0;i<list.length();i++){JSONObject c=list.optJSONObject(i);if(c==null)continue;String lang=c.optString("lan","");if(lang.isEmpty())continue;
-                        String sub=MainActivity.apiBase()+"/api/stream/"+URLEncoder.encode(subjectId,"UTF-8")+"/subtitles/"+URLEncoder.encode(lang,"UTF-8")+"?detail_path="+URLEncoder.encode(slug,"UTF-8")+"&se="+season+"&ep="+episode;
-                        subtitles.add(new MediaItem.SubtitleConfiguration.Builder(Uri.parse(sub)).setMimeType(MimeTypes.TEXT_VTT).setLanguage(lang).setSelectionFlags(C.SELECTION_FLAG_DEFAULT).build());}
-                }catch(Exception ignored){}
-                MediaItem item=new MediaItem.Builder().setUri(Uri.parse(nextUrl)).setSubtitleConfigurations(subtitles).build();
-                runOnUiThread(()->{url=nextUrl;if(player!=null){player.setMediaItem(item);player.prepare();player.play();}downloadButton.setEnabled(true);downloadButton.setText("↓  DOWNLOAD");if(showToast)Toast.makeText(this,"Season "+season+" · Episode "+episode,Toast.LENGTH_SHORT).show();});
-            }catch(Exception e){runOnUiThread(()->{downloadButton.setEnabled(true);downloadButton.setText("↓  DOWNLOAD");Toast.makeText(this,e.getMessage(),Toast.LENGTH_LONG).show();});}
+                JSONObject source=MovieBoxApi.resolveDownload(subjectId,season,episode);
+                String mediaUrl=source.optString("url","");
+                if(mediaUrl.isEmpty())throw new Exception("MovieBox returned an empty media URL");
+                MediaItem item=new MediaItem.Builder().setUri(Uri.parse(mediaUrl)).build();
+                runOnUiThread(()->{
+                    url=mediaUrl;
+                    if(player!=null){player.setMediaItem(item);player.prepare();player.play();}
+                    downloadButton.setEnabled(true);downloadButton.setText("↓  DOWNLOAD");
+                    if(showToast)Toast.makeText(this,"Season "+season+" · Episode "+episode,Toast.LENGTH_SHORT).show();
+                });
+            }catch(Exception e){
+                runOnUiThread(()->{
+                    downloadButton.setEnabled(true);downloadButton.setText("↓  DOWNLOAD");
+                    Toast.makeText(this,"Playback unavailable: "+e.getMessage(),Toast.LENGTH_LONG).show();
+                });
+            }
         });
     }
     private void toggleSaved(){
