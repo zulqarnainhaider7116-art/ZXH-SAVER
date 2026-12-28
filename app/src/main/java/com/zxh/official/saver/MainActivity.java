@@ -442,30 +442,15 @@ public class MainActivity extends AppCompatActivity {
     private void openItem(JSONObject item) {
         String slug=item.optString("slug",""); String id=item.optString("subject_id","");
         if(id.isEmpty()){toast("This title has no MovieBox subject ID");return;}
-        progress.setVisibility(View.VISIBLE);
-        io.execute(()->{
-            JSONObject detail=item;
-            try {
-                String detailUrl=API+"/detail/"+URLEncoder.encode(slug,"UTF-8");
-                detail=ApiClient.get(detailUrl);
-            } catch(Exception ignored) {
-                // The legacy catalogue proxy may be offline; playback now resolves
-                // its media directly through the MovieBox H5 download endpoint.
-            }
-            JSONObject finalDetail=detail;
-            prefs.edit().putString("last_title",item.optString("name","ZXH SAVER"))
-                .putString("last_slug",slug).putString("last_id",id).apply();
-            runOnUiThread(()->{
-                progress.setVisibility(View.GONE);
-                Intent intent=new Intent(this,PlayerActivity.class);
-                intent.putExtra("title",item.optString("name","Now playing"));
-                intent.putExtra("url","");
-                intent.putExtra("slug",slug);
-                intent.putExtra("subject_id",id);
-                intent.putExtra("detail_json",finalDetail.toString());
-                startActivity(intent);
-            });
-        });
+        prefs.edit().putString("last_title",item.optString("name","ZXH SAVER"))
+            .putString("last_slug",slug).putString("last_id",id).apply();
+        Intent intent=new Intent(this,PlayerActivity.class);
+        intent.putExtra("title",item.optString("name","Now playing"));
+        intent.putExtra("url","");
+        intent.putExtra("slug",slug);
+        intent.putExtra("subject_id",id);
+        intent.putExtra("detail_json",item.toString());
+        startActivity(intent);
     }
     private void showSaved() {
         content.removeAllViews(); int count=0;
