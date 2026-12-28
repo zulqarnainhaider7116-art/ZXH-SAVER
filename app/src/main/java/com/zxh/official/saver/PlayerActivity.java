@@ -58,8 +58,9 @@ public class PlayerActivity extends AppCompatActivity {
         subjectId=getIntent().getStringExtra("subject_id");
         try { detail=new JSONObject(getIntent().getStringExtra("detail_json")); } catch(Exception ignored){detail=new JSONObject();}
         JSONObject data=detail.optJSONObject("data");
-        JSONObject resource=data==null?null:data.optJSONObject("resource");
-        if(resource!=null) seasons=resource.optJSONArray("seasons")==null?new JSONArray():resource.optJSONArray("seasons");
+        JSONObject resource=data==null?detail.optJSONObject("resource"):data.optJSONObject("resource");
+        JSONArray seasonList=resource==null?detail.optJSONArray("seasons"):resource.optJSONArray("seasons");
+        if(seasonList!=null) seasons=seasonList;
         selectedSeason=getIntent().getIntExtra("season",1);
         selectedEpisode=getIntent().getIntExtra("episode",1);
         SharedPreferences prefs=getSharedPreferences("zxh_saver",MODE_PRIVATE);
