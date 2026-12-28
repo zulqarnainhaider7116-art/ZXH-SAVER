@@ -1,7 +1,7 @@
 name: Android APK
 on:
   push:
-    branches: [zxh-saver-android]
+    branches: [zxh-saver-android, zxh-saver-moviebox-playback-fix]
   workflow_dispatch:
 permissions:
   contents: read
